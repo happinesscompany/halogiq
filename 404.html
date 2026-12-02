@@ -9,9 +9,9 @@
   <meta name="theme-color" content="#421d24" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
   <noscript>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
   </noscript>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='24' fill='%23421d24'/%3E%3Cpath d='M64 20C92 20 108 35 108 60C108 85 92 100 64 100C36 100 20 85 20 60C20 35 36 20 64 20ZM64 36C45 36 36 45 36 60C36 75 45 84 64 84C83 84 92 75 92 60C92 45 83 36 64 36Z' fill='%23d4c7ff' fill-rule='evenodd'/%3E%3Cpath d='M70 59L110 99L98 111L58 71Z' fill='%23ffffff'/%3E%3C/svg%3E" />
   <style>
@@ -28,15 +28,26 @@
       --lilac: #d4c7ff;
       --lagoon: #0c4243;
       --paper: #ffffff;
-      --muted: rgba(255, 255, 255, 0.76);
+      --ink: #292827;
+      --muted: rgba(255, 255, 255, 0.78);
       --border: rgba(212, 199, 255, 0.22);
+      --font-super-sans-vf: 'Super Sans VF', 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
     }
 
     html, body {
       min-height: 100%;
       background-color: var(--wine-deep);
       color: var(--paper);
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-family: var(--font-super-sans-vf);
+      font-weight: 460;
+      font-variation-settings: "wght" 460;
+      font-feature-settings: "ss01" 1, "cv01" 1;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -57,28 +68,47 @@
 
     .card-404 {
       position: relative;
+      isolation: isolate;
+      overflow: clip;
       width: 100%;
       max-width: 640px;
       padding: clamp(28px, 5vw, 48px) clamp(20px, 4.5vw, 40px);
-      border-radius: clamp(18px, 2.5vw, 24px);
+      border-radius: 20px;
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid var(--border);
-      backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
       box-shadow: 0 28px 72px rgba(0, 0, 0, 0.42);
       text-align: center;
     }
 
-    .brand-mark {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: fit-content;
-      margin: 0 auto 28px;
-      text-decoration: none;
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .card-404 {
+        background-color: rgba(36, 15, 20, 0.94);
+      }
     }
 
-    .brand-mark img {
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      width: fit-content;
+      margin: 0 auto 24px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      color: var(--paper);
+      text-decoration: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .brand-mark:focus-visible {
+      outline: 2px solid var(--lilac);
+      outline-offset: 2px;
+    }
+
+    .brand-mark svg {
       height: 24px;
       width: auto;
       display: block;
@@ -93,8 +123,8 @@
       background: rgba(212, 199, 255, 0.12);
       border: 1px solid rgba(212, 199, 255, 0.28);
       color: var(--lilac);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -110,9 +140,10 @@
 
     h1 {
       font-size: clamp(1.7rem, 1.2rem + 2.2vw, 2.65rem);
-      font-weight: 500;
-      line-height: 1.14;
-      letter-spacing: -0.025em;
+      font-weight: 460;
+      font-variation-settings: "wght" 460;
+      line-height: 1.1;
+      letter-spacing: -0.026em;
       color: var(--paper);
       margin-bottom: 16px;
       text-wrap: balance;
@@ -124,7 +155,7 @@
     }
 
     p {
-      font-size: clamp(14.5px, 14px + 0.25vw, 16px);
+      font-size: clamp(0.90625rem, 0.875rem + 0.25vw, 1rem);
       line-height: 1.6;
       color: var(--muted);
       max-width: 48ch;
@@ -141,51 +172,68 @@
       margin-bottom: 32px;
     }
 
-    .btn-home {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 14px 26px;
-      border-radius: 10px;
-      background: var(--lilac);
-      color: #211428;
-      font-size: 15px;
-      font-weight: 600;
-      text-decoration: none;
-      transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
-      box-shadow: 0 10px 26px rgba(113, 76, 182, 0.34);
-    }
-
-    .btn-home:hover,
-    .btn-home:focus-visible {
-      background: #ffffff;
-      transform: translateY(-1px);
-      outline: 2px solid var(--lilac);
-      outline-offset: 2px;
-    }
-
+    .btn-home,
     .btn-whatsapp {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 13px 22px;
+      min-height: 48px;
       border-radius: 10px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      color: var(--paper);
-      font-size: 14.5px;
-      font-weight: 500;
       text-decoration: none;
-      transition: background-color 0.2s ease, border-color 0.2s ease;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .btn-whatsapp:hover,
+    .btn-home {
+      padding: 13px 26px;
+      background: var(--lilac);
+      color: var(--ink);
+      font-size: 0.9375rem;
+      font-weight: 540;
+      font-variation-settings: "wght" 540;
+      box-shadow: 0 10px 26px rgba(113, 76, 182, 0.34);
+    }
+
+    .btn-whatsapp {
+      padding: 13px 22px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: var(--paper);
+      font-size: 0.90625rem;
+      font-weight: 500;
+      font-variation-settings: "wght" 500;
+    }
+
+    .btn-home:focus-visible,
     .btn-whatsapp:focus-visible {
-      background: rgba(255, 255, 255, 0.15);
-      border-color: var(--lilac);
-      outline: none;
+      outline: 2px solid var(--lilac);
+      outline-offset: 2px;
+    }
+
+    .btn-home:active,
+    .btn-whatsapp:active {
+      transform: scale(0.98);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-home:hover {
+        background: var(--paper);
+        transform: translateY(-1px);
+      }
+
+      .btn-whatsapp:hover {
+        background: rgba(255, 255, 255, 0.15);
+        border-color: var(--lilac);
+      }
+
+      .quick-links a:hover {
+        color: var(--paper);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
     }
 
     .quick-links {
@@ -195,23 +243,31 @@
       gap: 4px 18px;
       padding-top: 20px;
       border-top: 1px solid rgba(255, 255, 255, 0.12);
-      font-size: 13.5px;
+      font-size: 0.84375rem;
     }
 
     .quick-links a {
       display: inline-flex;
       align-items: center;
       min-height: 44px;
+      padding-inline: 4px;
+      border-radius: 6px;
       color: var(--lilac);
       text-decoration: none;
+      -webkit-user-select: none;
+      user-select: none;
       -webkit-tap-highlight-color: transparent;
       transition: color 0.15s ease;
     }
 
-    .quick-links a:hover,
     .quick-links a:focus-visible {
       color: var(--paper);
-      text-decoration: underline;
+      outline: 2px solid var(--lilac);
+      outline-offset: 2px;
+    }
+
+    .quick-links a:active {
+      opacity: 0.78;
     }
 
     @media (max-width: 540px) {
@@ -225,12 +281,39 @@
         min-height: 48px;
       }
     }
+
+    @media (forced-colors: active) {
+      .card-404,
+      .btn-home,
+      .btn-whatsapp {
+        border: 1px solid ButtonText;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+      }
+    }
   </style>
 </head>
 <body>
   <main class="card-404" role="main">
-    <a href="https://www.halogiq.com/" class="brand-mark" aria-label="Return to HALOGIQ Education Homepage">
-      <img src="/assets/halogiq-logo-light.png" alt="HALOGIQ Education logo" width="176" height="24" />
+    <a href="./" class="brand-mark" aria-label="Return to HALOGIQ Education Homepage">
+      <svg viewBox="0 0 748 112" width="160" height="24" aria-hidden="true" focusable="false">
+        <g fill="#ffffff" fill-rule="evenodd">
+          <path d="M0 10H18V43H84V10H102V94H84V61H18V94H0Z"/>
+          <path d="M158.8 10H177.2L222 94H201.6L192 76H144L134.4 94H114ZM168 27.25L153.6 58H182.4Z"/>
+          <path d="M234 10H252V76H326V94H234Z"/>
+          <path d="M398 8.5C434 8.5 452 25 452 52C452 79 434 95.5 398 95.5C362 95.5 344 79 344 52C344 25 362 8.5 398 8.5ZM398 26.5C374 26.5 362 36.5 362 52C362 67.5 374 77.5 398 77.5C422 77.5 434 67.5 434 52C434 36.5 422 26.5 398 26.5Z"/>
+          <path d="M526 8.5C559 8.5 576.5 21.5 579.5 38.5H561.5C558.5 30.5 546.5 26.5 526 26.5C502 26.5 490 36.5 490 52C490 67.5 502 77.5 526 77.5C548.5 77.5 562 69.5 562 58H526V40H580V58C580 80.5 560 95.5 526 95.5C490 95.5 472 79 472 52C472 25 490 8.5 526 8.5Z"/>
+        </g>
+        <g fill="#d4c7ff" fill-rule="evenodd">
+          <path d="M600 10H618V94H600Z"/>
+          <path d="M692 8.5C728 8.5 746 25 746 52C746 79 728 95.5 692 95.5C656 95.5 638 79 638 52C638 25 656 8.5 692 8.5ZM692 26.5C668 26.5 656 36.5 656 52C656 67.5 668 77.5 692 77.5C716 77.5 728 67.5 728 52C728 36.5 716 26.5 692 26.5Z"/>
+        </g>
+        <path d="M698.7 50.7L747.2 99.2L734.5 111.9L686 63.4Z" fill="#d4c7ff"/>
+      </svg>
     </a>
 
     <div class="code-pill" aria-hidden="true">
@@ -244,20 +327,20 @@
     </p>
 
     <div class="cta-row">
-      <a href="https://www.halogiq.com/" class="btn-home">
-        <span>Return to www.halogiq.com</span>
+      <a href="./" class="btn-home">
+        <span>Return to HALOGIQ Home</span>
         <span aria-hidden="true">&rarr;</span>
       </a>
-      <a href="https://www.halogiq.com/#partner" class="btn-whatsapp">
+      <a href="./#partner" class="btn-whatsapp">
         <span>Request a Curriculum Walkthrough</span>
       </a>
     </div>
 
     <nav class="quick-links" aria-label="Popular HALOGIQ Sections">
-      <a href="https://www.halogiq.com/#methodology">Our Methodology</a>
-      <a href="https://www.halogiq.com/#programmes">Programmes &amp; Studio</a>
-      <a href="https://www.halogiq.com/#schools">How It Works in Schools</a>
-      <a href="https://www.halogiq.com/#sec-faq">Leadership FAQ</a>
+      <a href="./#methodology">Our Methodology</a>
+      <a href="./#programmes">Programmes &amp; Studio</a>
+      <a href="./#schools">How It Works in Schools</a>
+      <a href="./#sec-faq">Leadership FAQ</a>
     </nav>
   </main>
 </body>

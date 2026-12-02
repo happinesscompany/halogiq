@@ -28,13 +28,22 @@ document.addEventListener('DOMContentLoaded', () => {
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ==========================================================================
-  // 1. STICKY HEADER SCROLL BORDER REVEAL
+  // 1. STICKY HEADER SCROLL BORDER REVEAL & THEME-COLOR META SYNC
   // ==========================================================================
   const siteHeader = document.getElementById('siteHeader');
+  const themeColorMeta = document.getElementById('themeColorMeta');
 
   function updateHeaderScrollState() {
-    if (!siteHeader) return;
-    siteHeader.classList.toggle('is-scrolled', window.scrollY > 40);
+    const isScrolled = window.scrollY > 40;
+    if (siteHeader) {
+      siteHeader.classList.toggle('is-scrolled', isScrolled);
+    }
+    if (themeColorMeta) {
+      const nextTheme = isScrolled ? '#f2f0eb' : '#421d24';
+      if (themeColorMeta.getAttribute('content') !== nextTheme) {
+        themeColorMeta.setAttribute('content', nextTheme);
+      }
+    }
   }
 
   window.addEventListener('scroll', updateHeaderScrollState, { passive: true });
@@ -351,6 +360,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const mobileMenuToggle = document.getElementById('mobileMenuToggle');
   const mobileNavDrawer = document.getElementById('mobileNavDrawer');
   const mobileNavBackdrop = document.getElementById('mobileNavBackdrop');
+  const inertRegions = [
+    document.getElementById('announcementBanner'),
+    document.getElementById('mainContent'),
+    document.querySelector('footer.site-footer')
+  ].filter(Boolean);
 
   let pendingScrollSectionId = null;
 
@@ -362,6 +376,14 @@ document.addEventListener('DOMContentLoaded', () => {
       mobileNavBackdrop.classList.toggle('open', isOpen);
     }
     document.body.classList.toggle('nav-drawer-open', isOpen);
+    inertRegions.forEach((region) => {
+      region.inert = isOpen;
+      if (isOpen) {
+        region.setAttribute('inert', '');
+      } else {
+        region.removeAttribute('inert');
+      }
+    });
   }
 
   function closeMobileDrawer() {
@@ -571,6 +593,22 @@ document.addEventListener('DOMContentLoaded', () => {
     mobileMenuToggle.addEventListener('click', () => {
       const willOpen = !mobileNavDrawer.classList.contains('open');
       setMobileDrawerOpen(willOpen);
+      if (willOpen) {
+        const firstLink = mobileNavDrawer.querySelector('.mobile-nav-link');
+        if (firstLink) firstLink.focus({ preventScroll: true });
+      }
+    });
+
+    mobileNavDrawer.querySelectorAll('.mobile-subnav-toggle').forEach((subBtn) => {
+      subBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const targetId = subBtn.getAttribute('aria-controls');
+        const subList = targetId ? document.getElementById(targetId) : null;
+        if (!subList) return;
+        const willExpand = subBtn.getAttribute('aria-expanded') !== 'true';
+        subBtn.setAttribute('aria-expanded', String(willExpand));
+        subList.hidden = !willExpand;
+      });
     });
 
     if (mobileNavBackdrop) {
@@ -674,64 +712,64 @@ document.addEventListener('DOMContentLoaded', () => {
   const TRUST_SETS = [
     [
       {
-        icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 15l2 2 4-4"/></svg>',
+        icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 15l2 2 4-4"/></svg>',
         title: 'Zero Timetable Disruption',
         sub: 'Flexible campus touchpoints'
       },
       {
-        icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l3-7 4 14 3-7h6"/></svg>',
+        icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12h4l3-7 4 14 3-7h6"/></svg>',
         title: '50% Less Re-Teaching',
         sub: 'Attentive classrooms'
       },
       {
-        icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="21"/><line x1="8" y1="21" x2="16" y2="21"/></svg>',
+        icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="21"/><line x1="8" y1="21" x2="16" y2="21"/></svg>',
         title: 'In-Campus Studio',
         sub: 'Podcasts & keynote talks'
       },
       {
-        icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3 3 19 21 19"/><circle cx="12" cy="14" r="2.2"/></svg>',
+        icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polygon points="12 3 3 19 21 19"/><circle cx="12" cy="14" r="2.2"/></svg>',
         title: 'THC-Institute R&D',
         sub: '6 specialist scientists'
       },
       {
-        icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L3 7l9 5 9-5-9-5z"/><path d="M3 17l9 5 9-5"/><path d="M3 12l9 5 9-5"/></svg>',
+        icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2L3 7l9 5 9-5-9-5z"/><path d="M3 17l9 5 9-5"/><path d="M3 12l9 5 9-5"/></svg>',
         title: 'NEP 2020 Execution',
         sub: 'Practical campus mandate'
       },
       {
-        icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>',
+        icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>',
         title: 'Me vs. Past Me',
         sub: 'Zero rank shaming'
       }
     ],
     [
       {
-        icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><line x1="7" y1="7.5" x2="9.8" y2="9.8"/><line x1="17" y1="7.5" x2="14.2" y2="9.8"/><line x1="7" y1="16.5" x2="9.8" y2="14.2"/><line x1="17" y1="16.5" x2="14.2" y2="14.2"/></svg>',
+        icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><line x1="7" y1="7.5" x2="9.8" y2="9.8"/><line x1="17" y1="7.5" x2="14.2" y2="9.8"/><line x1="7" y1="16.5" x2="9.8" y2="14.2"/><line x1="17" y1="16.5" x2="14.2" y2="14.2"/></svg>',
         title: 'Cognitive Neuroscientist',
         sub: 'THC-Institute R&D · 01'
       },
       {
-        icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9"/><path d="M12 15C7.5 15 6 11 6 8.5C9.5 8.5 12 10.8 12 15Z"/><path d="M12 12C16.5 12 18 8 18 5.5C14.5 5.5 12 7.8 12 12Z"/></svg>',
+        icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21V9"/><path d="M12 15C7.5 15 6 11 6 8.5C9.5 8.5 12 10.8 12 15Z"/><path d="M12 12C16.5 12 18 8 18 5.5C14.5 5.5 12 7.8 12 12Z"/></svg>',
         title: 'Developmental Psych.',
         sub: 'THC-Institute R&D · 02'
       },
       {
-        icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg>',
+        icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg>',
         title: 'Educational Psych.',
         sub: 'THC-Institute R&D · 03'
       },
       {
-        icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="13" width="4" height="7" rx="1"/><rect x="10" y="9" width="4" height="11" rx="1"/><rect x="17" y="4" width="4" height="16" rx="1"/></svg>',
+        icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="13" width="4" height="7" rx="1"/><rect x="10" y="9" width="4" height="11" rx="1"/><rect x="17" y="4" width="4" height="16" rx="1"/></svg>',
         title: 'Psychometrician',
         sub: 'THC-Institute R&D · 04'
       },
       {
-        icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/><polyline points="3 7 12 12 21 7"/><line x1="12" y1="22" x2="12" y2="12"/></svg>',
+        icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/><polyline points="3 7 12 12 21 7"/><line x1="12" y1="22" x2="12" y2="12"/></svg>',
         title: 'Game Architect',
         sub: 'THC-Institute R&D · 05'
       },
       {
-        icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5"/></svg>',
+        icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5"/></svg>',
         title: 'Behavioral Scientist',
         sub: 'THC-Institute R&D · 06'
       }
@@ -803,6 +841,22 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       });
     });
+  }
+
+  // ==========================================================================
+  // 5c. OFFSCREEN GPU ANIMATION PAUSE (HERO & AURORA BANNERS)
+  // ==========================================================================
+  if ('IntersectionObserver' in window && !prefersReducedMotion) {
+    const gpuBands = document.querySelectorAll('.sh-hero, .aurora-cta-banner');
+    const gpuObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          entry.target.classList.toggle('is-offscreen', !entry.isIntersecting);
+        });
+      },
+      { rootMargin: '120px 0px 120px 0px', threshold: 0 }
+    );
+    gpuBands.forEach((band) => gpuObserver.observe(band));
   }
 
   // ==========================================================================
@@ -1062,6 +1116,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const whatsappNumberDisplay = document.querySelector('.whatsapp-number-display');
 
   function updateWhatsAppWalkthroughLink() {
+    const pathwayRadios = document.querySelectorAll('input[name="pathway"]');
+    pathwayRadios.forEach((r) => {
+      const opt = r.closest('.radio-option');
+      if (opt) opt.classList.toggle('is-checked', r.checked);
+    });
     const selectedPathway = document.querySelector('input[name="pathway"]:checked');
     const pathwayVal = selectedPathway ? selectedPathway.value : 'HALOGIQ Elevate [Full Campus + Studio]';
     const message = `Hello HALOGIQ Team, we would like to request a Curriculum Walkthrough for ${pathwayVal}.`;
@@ -1085,6 +1144,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 12. V4.2 MODULE 1: 30-SECOND CLASSROOM CHALLENGE SWITCHER (#home)
   // ==========================================================================
   const challengePills = document.querySelectorAll('[data-challenge]');
+  const challengePanelEl = document.getElementById('challengePanel');
   const challengeTagEl = document.getElementById('challengeTag');
   const challengePromptEl = document.getElementById('challengePromptText');
   const challengeRoteMetaEl = document.getElementById('challengeRoteMeta');
@@ -1155,7 +1215,12 @@ document.addEventListener('DOMContentLoaded', () => {
       const active = btn.getAttribute('data-challenge') === key;
       btn.classList.toggle('active', active);
       btn.setAttribute('aria-selected', String(active));
+      btn.setAttribute('tabindex', active ? '0' : '-1');
     });
+
+    if (challengePanelEl) {
+      challengePanelEl.setAttribute('aria-labelledby', `challengeTab-${key}`);
+    }
 
     if (challengeTagEl) challengeTagEl.textContent = data.tag;
     if (challengePromptEl) challengePromptEl.textContent = data.prompt;
@@ -1173,9 +1238,28 @@ document.addEventListener('DOMContentLoaded', () => {
     if (challengeHalogiqOutcomeEl) challengeHalogiqOutcomeEl.innerHTML = `<strong>Result:</strong> ${data.halogiqOutcome}`;
   }
 
-  challengePills.forEach((btn) => {
+  challengePills.forEach((btn, idx) => {
     btn.addEventListener('click', () => {
       renderChallenge(btn.getAttribute('data-challenge'));
+    });
+
+    btn.addEventListener('keydown', (e) => {
+      let nextIdx = null;
+      if (e.key === 'ArrowRight') {
+        nextIdx = (idx + 1) % challengePills.length;
+      } else if (e.key === 'ArrowLeft') {
+        nextIdx = (idx - 1 + challengePills.length) % challengePills.length;
+      } else if (e.key === 'Home') {
+        nextIdx = 0;
+      } else if (e.key === 'End') {
+        nextIdx = challengePills.length - 1;
+      }
+
+      if (nextIdx !== null) {
+        e.preventDefault();
+        challengePills[nextIdx].focus();
+        renderChallenge(challengePills[nextIdx].getAttribute('data-challenge'));
+      }
     });
   });
 
@@ -1301,12 +1385,14 @@ document.addEventListener('DOMContentLoaded', () => {
       const match = b.getAttribute('data-config-scope') === activeScope;
       b.classList.toggle('active', match);
       b.setAttribute('aria-checked', String(match));
+      b.setAttribute('tabindex', match ? '0' : '-1');
     });
 
     slotBtns.forEach((b) => {
       const match = b.getAttribute('data-config-slot') === activeSlot;
       b.classList.toggle('active', match);
       b.setAttribute('aria-checked', String(match));
+      b.setAttribute('tabindex', match ? '0' : '-1');
     });
 
     if (cfgTrackKicker) cfgTrackKicker.textContent = scopeData.kicker;
@@ -1331,6 +1417,29 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  function bindRadioGroupKeys(nodeList, onSelect) {
+    nodeList.forEach((btn, idx) => {
+      btn.addEventListener('keydown', (e) => {
+        let nextIdx = null;
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+          nextIdx = (idx + 1) % nodeList.length;
+        } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+          nextIdx = (idx - 1 + nodeList.length) % nodeList.length;
+        } else if (e.key === 'Home') {
+          nextIdx = 0;
+        } else if (e.key === 'End') {
+          nextIdx = nodeList.length - 1;
+        }
+
+        if (nextIdx !== null) {
+          e.preventDefault();
+          nodeList[nextIdx].focus();
+          onSelect(nodeList[nextIdx]);
+        }
+      });
+    });
+  }
+
   scopeBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       activeScope = btn.getAttribute('data-config-scope');
@@ -1343,6 +1452,16 @@ document.addEventListener('DOMContentLoaded', () => {
       activeSlot = btn.getAttribute('data-config-slot');
       updateCampusConfigurator();
     });
+  });
+
+  bindRadioGroupKeys(scopeBtns, (targetBtn) => {
+    activeScope = targetBtn.getAttribute('data-config-scope');
+    updateCampusConfigurator();
+  });
+
+  bindRadioGroupKeys(slotBtns, (targetBtn) => {
+    activeSlot = targetBtn.getAttribute('data-config-slot');
+    updateCampusConfigurator();
   });
 
   updateCampusConfigurator();
@@ -1768,9 +1887,11 @@ document.addEventListener('DOMContentLoaded', () => {
       const match = showActive && btn.getAttribute('data-select-tier') === activeArchTier;
       if (isMobile) {
         btn.setAttribute('aria-expanded', String(match));
+        btn.removeAttribute('tabindex');
       } else {
         btn.setAttribute('aria-selected', String(match));
         btn.setAttribute('aria-expanded', String(match));
+        btn.setAttribute('tabindex', match ? '0' : '-1');
       }
     });
 
@@ -1923,9 +2044,29 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  tierTriggers.forEach((btn) => {
+  tierTriggers.forEach((btn, idx) => {
     btn.addEventListener('click', () => {
       handleArchTierClick(btn.getAttribute('data-select-tier'));
+    });
+
+    btn.addEventListener('keydown', (e) => {
+      if (isMobileArchViewport()) return;
+      let nextIdx = null;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+        nextIdx = (idx + 1) % tierTriggers.length;
+      } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+        nextIdx = (idx - 1 + tierTriggers.length) % tierTriggers.length;
+      } else if (e.key === 'Home') {
+        nextIdx = 0;
+      } else if (e.key === 'End') {
+        nextIdx = tierTriggers.length - 1;
+      }
+
+      if (nextIdx !== null) {
+        e.preventDefault();
+        tierTriggers[nextIdx].focus();
+        selectArchTier(tierTriggers[nextIdx].getAttribute('data-select-tier'));
+      }
     });
   });
 
