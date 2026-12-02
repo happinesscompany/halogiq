@@ -725,17 +725,18 @@ button[aria-disabled="true"] {
    Midnight Wine Ground (#421d24) + Astra Nova-Inspired Live Timer Craft
    ========================================================================== */
 .announcement-banner {
-  background: linear-gradient(90deg, #34151c 0%, var(--color-midnight-wine) 50%, #34151c 100%);
+  background-color: var(--color-midnight-wine);
+  background-image: linear-gradient(90deg, #34151c 0%, var(--color-midnight-wine) 50%, #34151c 100%);
   color: var(--color-paper-white);
   width: 100%;
   min-height: 44px;
   padding: 0 48px;
   position: relative;
   z-index: 1050;
-  overflow: clip;
+  overflow: hidden;
   display: flex;
   align-items: center;
-  border-bottom: 1px solid rgba(212, 199, 255, 0.16);
+  border-bottom: 1px solid #593542;
 }
 
 /* Subtle comet beam shimmer sweeping left-to-right on the countdown slide */
@@ -786,7 +787,7 @@ button[aria-disabled="true"] {
   max-width: var(--page-max-width);
   min-height: 44px;
   margin: 0 auto;
-  overflow: clip;
+  overflow: hidden;
   display: flex;
   align-items: center;
 }
@@ -1202,7 +1203,7 @@ button[aria-disabled="true"] {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
+  gap: clamp(16px, 2vw, 28px);
 }
 
 .brand-link {
@@ -1246,11 +1247,13 @@ button[aria-disabled="true"] {
 .main-nav {
   display: flex;
   align-items: center;
-  gap: clamp(4px, 1.1vw, 16px);
+  flex-wrap: nowrap;
+  gap: clamp(4px, 0.9vw, 14px);
 }
 
 .nav-item {
   position: relative;
+  flex-shrink: 0;
 }
 
 .nav-link,
@@ -1258,22 +1261,27 @@ button[aria-disabled="true"] {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  white-space: nowrap;
+  flex-shrink: 0;
   background: transparent;
   border: none;
   border-radius: var(--radius-tabs);
   font-family: var(--font-super-sans-vf);
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: var(--font-weight-w460);
+  letter-spacing: -0.008em;
+  line-height: 1.2;
   color: var(--color-ink-charcoal);
   cursor: pointer;
-  min-height: 42px;
-  padding: 8px 10px;
+  min-height: 38px;
+  padding: 7px 10px;
   position: relative;
   transition: color 0.18s ease, background-color 0.18s ease;
 }
 
 .nav-link.active,
-.nav-dropdown-trigger.active {
+.nav-dropdown-trigger.active,
+.nav-item.open .nav-dropdown-trigger {
   color: var(--color-royal-violet);
 }
 
@@ -1281,18 +1289,20 @@ button[aria-disabled="true"] {
   .nav-link:hover,
   .nav-dropdown-trigger:hover {
     color: var(--color-royal-violet);
-    background-color: rgba(41, 40, 39, 0.04);
+    background-color: rgba(41, 40, 39, 0.045);
   }
 }
 
-.nav-link.active::after {
+.nav-link.active::after,
+.nav-dropdown-trigger.active::after {
   content: '';
   position: absolute;
   left: 10px;
   right: 10px;
-  bottom: 4px;
+  bottom: 3px;
   height: 1.5px;
-  background-color: var(--color-ink-charcoal);
+  border-radius: 999px;
+  background-color: var(--color-royal-violet);
 }
 
 .nav-caret {
@@ -1380,7 +1390,19 @@ button[aria-disabled="true"] {
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 16px;
+  flex-shrink: 0;
+  gap: 14px;
+}
+
+.header-actions .btn-ghost,
+.header-actions .btn-lilac-outline {
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-size: 14px;
+}
+
+.header-actions .btn-ghost {
+  padding: 7px 6px;
 }
 
 .mobile-menu-toggle {
@@ -1678,7 +1700,7 @@ body.nav-drawer-open {
   position: relative;
   width: 100%;
   min-block-size: min(812px, calc(100svh - var(--header-h) - 44px));
-  overflow: clip;
+  overflow: hidden;
   isolation: isolate;
   background: linear-gradient(180deg, #3559a6 0%, #5481c8 30%, #7092d2 56%, #9b97d6 80%, #4d3f7c 100%);
   color: var(--color-paper-white);
@@ -2233,7 +2255,7 @@ body.nav-drawer-open {
 .sh-glass-card {
   position: absolute;
   isolation: isolate;
-  overflow: clip;
+  overflow: hidden;
   background: rgba(34, 28, 62, 0.38);
   -webkit-backdrop-filter: blur(18px) saturate(145%);
   backdrop-filter: blur(18px) saturate(145%);
@@ -2820,7 +2842,7 @@ body.nav-drawer-open {
   color: var(--color-paper-white);
   border-radius: var(--radius-bento);
   isolation: isolate;
-  overflow: clip;
+  overflow: hidden;
   display: grid;
   grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
   min-height: 390px;
@@ -3129,7 +3151,7 @@ body.nav-drawer-open {
   padding: var(--space-card-lg);
   position: relative;
   isolation: isolate;
-  overflow: clip;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -3288,13 +3310,14 @@ body.nav-drawer-open {
 
 /* Deep Royal Indigo Card (Pillar 02: In-Campus Executive Studio) */
 .bento-indigo-card {
-  background: radial-gradient(circle at 82% 18%, rgba(113, 76, 182, 0.55) 0%, var(--color-royal-indigo) 66%);
+  background-color: var(--color-royal-indigo);
+  background-image: radial-gradient(circle at 82% 18%, rgba(113, 76, 182, 0.55) 0%, rgba(39, 17, 71, 0) 66%);
   color: var(--color-paper-white);
   border-radius: var(--radius-bento);
   padding: var(--space-card);
   position: relative;
   isolation: isolate;
-  overflow: clip;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -3334,7 +3357,7 @@ body.nav-drawer-open {
   padding: var(--space-card);
   position: relative;
   isolation: isolate;
-  overflow: clip;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -3848,7 +3871,7 @@ body.nav-drawer-open {
   position: relative;
   width: 100%;
   isolation: isolate;
-  overflow: clip;
+  overflow: hidden;
   contain: paint;
   background-color: var(--color-deep-lagoon);
   color: var(--color-paper-white);
@@ -3969,7 +3992,7 @@ body.nav-drawer-open {
   padding-block: clamp(44px, 6vw, 72px) clamp(36px, 4.8vw, 56px);
   border-bottom: 1px solid var(--color-soft-mist);
   position: relative;
-  overflow: clip;
+  overflow: hidden;
 }
 
 .page-hero::after {
@@ -4430,7 +4453,7 @@ body.nav-drawer-open {
   flex-direction: column;
   gap: 16px;
   position: relative;
-  overflow: clip;
+  overflow: hidden;
   min-width: 0;
 }
 
@@ -4458,7 +4481,7 @@ body.nav-drawer-open {
   margin-top: auto;
   width: 100%;
   min-width: 0;
-  overflow: clip;
+  overflow: hidden;
 }
 
 .studio-top-bar {
@@ -4799,14 +4822,15 @@ body.nav-drawer-open {
 /* Section 5.3: Founding Partner Standards & Governance Charter (#sec-partner-charter) */
 .charter-blueprint-card {
   position: relative;
-  overflow: clip;
+  overflow: hidden;
   border-radius: var(--radius-bento);
   padding: var(--space-card-lg);
-  background:
-    radial-gradient(90% 68% at 92% 0%, rgba(113, 76, 182, 0.28), transparent 58%),
-    radial-gradient(75% 60% at 8% 100%, rgba(12, 66, 67, 0.32), transparent 56%),
+  background-color: #150e24;
+  background-image:
+    radial-gradient(90% 68% at 92% 0%, rgba(113, 76, 182, 0.28), rgba(21, 14, 36, 0) 58%),
+    radial-gradient(75% 60% at 8% 100%, rgba(12, 66, 67, 0.32), rgba(21, 14, 36, 0) 56%),
     linear-gradient(155deg, #21101d 0%, #150e24 52%, #131126 100%);
-  border: 1px solid rgba(212, 199, 255, 0.18);
+  border: 1px solid #372f4b;
   box-shadow: 0 32px 64px -28px rgba(20, 13, 35, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   color: var(--color-paper-white);
   display: flex;
@@ -5338,7 +5362,7 @@ body.nav-drawer-open {
 
 /* Specular Glass Reflection Driven by Pointer (--mx, --my) */
 .sh-glass-card {
-  overflow: clip;
+  overflow: hidden;
 }
 
 .sh-glass-card::before {
@@ -5499,12 +5523,13 @@ body.nav-drawer-open {
   flex-direction: column;
   justify-content: space-between;
   gap: 10px;
-  overflow: clip;
+  overflow: hidden;
 }
 
 .vignette-stage.vignette-dark-lagoon {
-  background: radial-gradient(circle at 86% 24%, rgba(113, 76, 182, 0.28) 0%, var(--color-deep-lagoon) 72%);
-  border-color: rgba(255, 255, 255, 0.14);
+  background-color: var(--color-deep-lagoon);
+  background-image: radial-gradient(circle at 86% 24%, rgba(113, 76, 182, 0.34) 0%, rgba(12, 66, 67, 0) 72%);
+  border-color: #2c5b5c;
   color: var(--color-paper-white);
 }
 
@@ -6252,7 +6277,7 @@ body.nav-drawer-open {
 .challenge-card-halogiq {
   background-color: var(--color-deep-lagoon);
   color: var(--color-paper-white);
-  border: 1px solid rgba(212, 199, 255, 0.22);
+  border: 1px solid #385e68;
 }
 
 .challenge-card-head {
@@ -6697,7 +6722,8 @@ body.nav-drawer-open {
 .config-preview-panel {
   border-radius: var(--radius-xl);
   padding: var(--space-card);
-  background: radial-gradient(120% 90% at 90% 0%, rgba(113, 76, 182, 0.34), transparent 58%), var(--color-royal-indigo);
+  background-color: var(--color-royal-indigo);
+  background-image: radial-gradient(120% 90% at 90% 0%, rgba(113, 76, 182, 0.34), rgba(39, 17, 71, 0) 58%);
   color: var(--color-paper-white);
   display: flex;
   flex-direction: column;
@@ -6813,8 +6839,9 @@ body.nav-drawer-open {
    REDESIGNED SECTION 4.2: SUPERHUMAN x ASTRA-NOVA LUMINOUS 3-TIER BLUEPRINT
    ========================================================================== */
 #tierArchitectureWidget.architecture-visual-card.arch-dark-blueprint {
-  background: radial-gradient(100% 70% at 88% 0%, rgba(113, 76, 182, 0.22), transparent 58%), radial-gradient(80% 60% at 8% 100%, rgba(12, 66, 67, 0.28), transparent 55%), #140d23;
-  border: 1px solid rgba(212, 199, 255, 0.16);
+  background-color: #140d23;
+  background-image: radial-gradient(100% 70% at 88% 0%, rgba(113, 76, 182, 0.22), rgba(20, 13, 35, 0) 58%), radial-gradient(80% 60% at 8% 100%, rgba(12, 66, 67, 0.28), rgba(20, 13, 35, 0) 55%);
+  border: 1px solid #332949;
   border-radius: var(--radius-bento);
   padding: var(--space-card);
   margin-bottom: var(--grid-gap);
@@ -7240,7 +7267,7 @@ body.nav-drawer-open {
 /* Right Column: Calm, Open Blueprint Dossier + Dynamic Ambient Orb (Balanced Height) */
 .arch-inspector-panel {
   position: relative;
-  overflow: clip;
+  overflow: hidden;
   border-radius: var(--radius-xl);
   padding: var(--space-card);
   min-height: 560px;
@@ -7542,7 +7569,7 @@ body.nav-drawer-open {
   .sh-card-studio { right: 22px; top: 74px; width: 326px; padding: 15px 16px; }
 }
 
-@media (max-width: 1140px) {
+@media (max-width: 1160px) {
   .header-actions .btn-ghost {
     display: none;
   }
@@ -7633,7 +7660,7 @@ body.nav-drawer-open {
     max-width: 100%;
   }
   .arch-tier-card {
-    overflow: clip;
+    overflow: hidden;
   }
   @media (hover: hover) and (pointer: fine) {
     .arch-tier-card:hover {
@@ -8105,7 +8132,7 @@ body.nav-drawer-open {
     width: 100%;
     border-radius: 12px;
     padding: 8px 6px;
-    overflow: clip;
+    overflow: hidden;
   }
   .m-stage-surface {
     background-color: rgba(255, 255, 255, 0.72);
@@ -8885,12 +8912,14 @@ body.nav-drawer-open {
     background: linear-gradient(180deg in oklab, #3559a6 0%, #5481c8 30%, #7092d2 56%, #9b97d6 80%, #4d3f7c 100%);
   }
   .bento-indigo-card {
-    background: radial-gradient(circle at 82% 18% in oklab, rgba(113, 76, 182, 0.55) 0%, var(--color-royal-indigo) 66%);
+    background-color: var(--color-royal-indigo);
+    background-image: radial-gradient(circle at 82% 18% in oklab, #4e2d7f 0%, var(--color-royal-indigo) 66%);
   }
   .charter-blueprint-card {
-    background:
-      radial-gradient(90% 68% at 92% 0% in oklab, rgba(113, 76, 182, 0.28), transparent 58%),
-      radial-gradient(75% 60% at 8% 100% in oklab, rgba(12, 66, 67, 0.32), transparent 56%),
+    background-color: #150e24;
+    background-image:
+      radial-gradient(90% 68% at 92% 0%, rgba(113, 76, 182, 0.28), rgba(21, 14, 36, 0) 58%),
+      radial-gradient(75% 60% at 8% 100%, rgba(12, 66, 67, 0.32), rgba(21, 14, 36, 0) 56%),
       linear-gradient(155deg in oklab, #21101d 0%, #150e24 52%, #131126 100%);
   }
 }
