@@ -1479,7 +1479,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const archInspectorKicker = document.getElementById('archInspectorKicker');
   const archInspectorTag = document.getElementById('archInspectorTag');
   const archSubBarLabel = document.getElementById('archSubBarLabel');
+  const archSubBarCount = document.getElementById('archSubBarCount');
   const archSubPills = document.getElementById('archSubPills');
+  const archRailPrev = document.getElementById('archRailPrev');
+  const archRailNext = document.getElementById('archRailNext');
   const archInspectorTitle = document.getElementById('archInspectorTitle');
   const archInspectorSummary = document.getElementById('archInspectorSummary');
   const archInspectorListLabel = document.getElementById('archInspectorListLabel');
@@ -1869,6 +1872,70 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  function syncPillNavControls() {
+    if (!archSubPills) return;
+    const pills = Array.from(archSubPills.querySelectorAll('.arch-pill-btn[data-pill-key]'));
+    const activeIdx = pills.findIndex((b) => b.classList.contains('is-selected'));
+    const safeIdx = activeIdx >= 0 ? activeIdx : 0;
+
+    if (archSubBarCount && pills.length > 0) {
+      archSubBarCount.textContent = `${safeIdx + 1} / ${pills.length}`;
+    }
+    if (archRailPrev) {
+      archRailPrev.disabled = safeIdx <= 0;
+    }
+    if (archRailNext) {
+      archRailNext.disabled = pills.length === 0 || safeIdx >= pills.length - 1;
+    }
+  }
+
+  function syncPillRailOverflow() {
+    if (!archSubPills) return;
+    const hasOverflow = archSubPills.scrollWidth > archSubPills.clientWidth + 4;
+    const isAtStart = !hasOverflow || archSubPills.scrollLeft <= 6;
+    const isAtEnd = !hasOverflow || (archSubPills.scrollLeft + archSubPills.clientWidth >= archSubPills.scrollWidth - 6);
+    archSubPills.classList.toggle('has-overflow', hasOverflow);
+    archSubPills.classList.toggle('is-scrolled-start', isAtStart);
+    archSubPills.classList.toggle('is-scrolled-end', isAtEnd);
+    syncPillNavControls();
+  }
+
+  function scrollActivePillIntoRail(pillBtn, instant = false) {
+    if (!archSubPills || !pillBtn) return;
+    const railWidth = archSubPills.clientWidth;
+    const maxScroll = Math.max(0, archSubPills.scrollWidth - railWidth);
+    if (railWidth <= 0 || maxScroll <= 4) {
+      syncPillRailOverflow();
+      return;
+    }
+
+    const pills = Array.from(archSubPills.querySelectorAll('.arch-pill-btn[data-pill-key]'));
+    const pillIdx = pills.indexOf(pillBtn);
+    let targetLeft = 0;
+
+    if (pillIdx <= 0) {
+      targetLeft = 0;
+    } else {
+      // Position the selected pill near the left with a ~44px peek of the previous pill
+      // so the NEXT hidden pill(s) on the right immediately slide into full view
+      const prevPeekOffset = 44;
+      targetLeft = Math.max(0, Math.min(maxScroll, pillBtn.offsetLeft - prevPeekOffset));
+    }
+
+    archSubPills.scrollTo({
+      left: targetLeft,
+      behavior: instant || prefersReducedMotion ? 'auto' : 'smooth'
+    });
+    window.requestAnimationFrame(syncPillRailOverflow);
+  }
+
+  function triggerArchContentSwap() {
+    if (!archInspectorPanel || prefersReducedMotion) return;
+    archInspectorPanel.classList.remove('is-swapping-content');
+    void archInspectorPanel.offsetWidth;
+    archInspectorPanel.classList.add('is-swapping-content');
+  }
+
   function syncTierShellState(tierKey, isOpen = true) {
     activeArchTier = String(tierKey);
     const isMobile = isMobileArchViewport();
@@ -1888,9 +1955,15 @@ document.addEventListener('DOMContentLoaded', () => {
       if (isMobile) {
         btn.setAttribute('aria-expanded', String(match));
         btn.removeAttribute('tabindex');
+        if (match) {
+          btn.setAttribute('aria-controls', 'archInspectorPanel');
+        } else {
+          btn.removeAttribute('aria-controls');
+        }
       } else {
         btn.setAttribute('aria-selected', String(match));
         btn.setAttribute('aria-expanded', String(match));
+        btn.setAttribute('aria-controls', 'archInspectorPanel');
         btn.setAttribute('tabindex', match ? '0' : '-1');
       }
     });
@@ -1908,19 +1981,27 @@ document.addEventListener('DOMContentLoaded', () => {
       archSubBarLabel.textContent = config.barLabel;
     }
 
-    archSubPills.innerHTML = config.items
-      .map((pill) => {
-        const isSelected = pill.key === selectedPillKey;
-        return `<button type="button" class="arch-pill-btn${isSelected ? ' is-selected' : ''}" data-pill-key="${pill.key}" aria-pressed="${isSelected}">${pill.label}</button>`;
-      })
-      .join('');
+    const frag = document.createDocumentFragment();
+    config.items.forEach((pill) => {
+      const isSelected = pill.key === selectedPillKey;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `arch-pill-btn${isSelected ? ' is-selected' : ''}`;
+      btn.setAttribute('data-pill-key', pill.key);
+      btn.setAttribute('aria-pressed', String(isSelected));
+      btn.textContent = pill.label;
+      frag.appendChild(btn);
+    });
+    archSubPills.replaceChildren(frag);
+    archSubPills.scrollLeft = 0;
 
     if (archInspectorPanel) {
       archInspectorPanel.setAttribute('data-pill-mode', selectedPillKey === 'overview' ? 'overview' : 'sub');
     }
+    window.requestAnimationFrame(syncPillRailOverflow);
   }
 
-  function renderArchInspector(payload) {
+  function renderArchInspector(payload, animateSwap = false) {
     if (!payload) return;
     if (archInspectorKicker) archInspectorKicker.textContent = payload.kicker;
     if (archInspectorTag) archInspectorTag.textContent = payload.tag;
@@ -1929,32 +2010,67 @@ document.addEventListener('DOMContentLoaded', () => {
     if (archInspectorListLabel) archInspectorListLabel.textContent = payload.listLabel;
 
     if (archInspectorList) {
-      archInspectorList.innerHTML = payload.items
-        .map((item) => `<li><span class="arch-perk-bar" aria-hidden="true"></span><div><strong>${item.k}</strong> ${item.v}</div></li>`)
-        .join('');
+      const listFrag = document.createDocumentFragment();
+      payload.items.forEach((item) => {
+        const li = document.createElement('li');
+        const bar = document.createElement('span');
+        bar.className = 'arch-perk-bar';
+        bar.setAttribute('aria-hidden', 'true');
+        const bodyDiv = document.createElement('div');
+        const strongEl = document.createElement('strong');
+        strongEl.textContent = item.k;
+        bodyDiv.appendChild(strongEl);
+        bodyDiv.appendChild(document.createTextNode(` ${item.v}`));
+        li.appendChild(bar);
+        li.appendChild(bodyDiv);
+        listFrag.appendChild(li);
+      });
+      archInspectorList.replaceChildren(listFrag);
     }
 
     if (archInspectorMetrics) {
-      archInspectorMetrics.innerHTML = payload.metrics
-        .map((m) => `<div class="arch-metric-item"><span class="arch-metric-val">${m.val}</span><span class="arch-metric-lbl">${m.lbl}</span></div>`)
-        .join('');
+      const metricsFrag = document.createDocumentFragment();
+      payload.metrics.forEach((m) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'arch-metric-item';
+        const valSpan = document.createElement('span');
+        valSpan.className = 'arch-metric-val';
+        valSpan.textContent = m.val;
+        const lblSpan = document.createElement('span');
+        lblSpan.className = 'arch-metric-lbl';
+        lblSpan.textContent = m.lbl;
+        wrap.appendChild(valSpan);
+        wrap.appendChild(lblSpan);
+        metricsFrag.appendChild(wrap);
+      });
+      archInspectorMetrics.replaceChildren(metricsFrag);
+    }
+
+    if (animateSwap) {
+      triggerArchContentSwap();
     }
   }
 
   function syncSelectedPillInPlace(selectedPillKey) {
     if (!archSubPills) return;
+    let activeBtn = null;
     archSubPills.querySelectorAll('.arch-pill-btn[data-pill-key]').forEach((btn) => {
       const isSelected = btn.getAttribute('data-pill-key') === selectedPillKey;
       btn.classList.toggle('is-selected', isSelected);
       btn.setAttribute('aria-pressed', String(isSelected));
+      if (isSelected) activeBtn = btn;
     });
     if (archInspectorPanel) {
       archInspectorPanel.setAttribute('data-pill-mode', selectedPillKey === 'overview' ? 'overview' : 'sub');
     }
+    if (activeBtn) {
+      scrollActivePillIntoRail(activeBtn);
+    }
+    syncPillNavControls();
   }
 
   function selectArchTier(tierKey, options = {}) {
-    const { animateMobileEnter = false } = options;
+    const { animateMobileEnter = false, animateDesktopSwap = true } = options;
     const key = String(tierKey);
     const data = ARCH_TIER_DATA[key];
     if (!data) return;
@@ -1967,8 +2083,9 @@ document.addEventListener('DOMContentLoaded', () => {
     } else {
       renderTierPills(key, 'overview');
     }
-    renderArchInspector(data);
+    renderArchInspector(data, animateDesktopSwap && !animateMobileEnter);
     mountArchInspectorForViewport(animateMobileEnter);
+    window.requestAnimationFrame(syncPillRailOverflow);
   }
 
   function selectArchPill(pillKey) {
@@ -1976,7 +2093,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const data = ARCH_TIER_DATA[activeArchTier];
       if (!data) return;
       syncSelectedPillInPlace('overview');
-      renderArchInspector(data);
+      renderArchInspector(data, true);
       return;
     }
 
@@ -1990,8 +2107,10 @@ document.addEventListener('DOMContentLoaded', () => {
       syncSelectedPillInPlace(pillKey);
     } else {
       renderTierPills(data.parentTier, pillKey);
+      const activeBtn = archSubPills ? archSubPills.querySelector(`.arch-pill-btn[data-pill-key="${pillKey}"]`) : null;
+      if (activeBtn) scrollActivePillIntoRail(activeBtn, true);
     }
-    renderArchInspector(data);
+    renderArchInspector(data, true);
     if (!isSameTier) {
       mountArchInspectorForViewport(false);
     }
@@ -2002,7 +2121,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const isMobile = isMobileArchViewport();
 
     if (!isMobile) {
-      selectArchTier(key);
+      selectArchTier(key, { animateDesktopSwap: true });
       return;
     }
 
@@ -2017,7 +2136,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    selectArchTier(key, { animateMobileEnter: true });
+    selectArchTier(key, { animateMobileEnter: true, animateDesktopSwap: false });
 
     if (clickedCard && prevCardTop !== null) {
       const nextCardTop = clickedCard.getBoundingClientRect().top;
@@ -2065,7 +2184,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (nextIdx !== null) {
         e.preventDefault();
         tierTriggers[nextIdx].focus();
-        selectArchTier(tierTriggers[nextIdx].getAttribute('data-select-tier'));
+        selectArchTier(tierTriggers[nextIdx].getAttribute('data-select-tier'), { animateDesktopSwap: true });
       }
     });
   });
@@ -2076,11 +2195,63 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!pillBtn) return;
       selectArchPill(pillBtn.getAttribute('data-pill-key'));
     });
+
+    archSubPills.addEventListener('keydown', (e) => {
+      const currentBtn = e.target.closest('.arch-pill-btn[data-pill-key]');
+      if (!currentBtn) return;
+      const pills = Array.from(archSubPills.querySelectorAll('.arch-pill-btn[data-pill-key]'));
+      const currentIdx = pills.indexOf(currentBtn);
+      if (currentIdx === -1 || pills.length === 0) return;
+
+      let nextIdx = null;
+      if (e.key === 'ArrowRight') {
+        nextIdx = (currentIdx + 1) % pills.length;
+      } else if (e.key === 'ArrowLeft') {
+        nextIdx = (currentIdx - 1 + pills.length) % pills.length;
+      } else if (e.key === 'Home') {
+        nextIdx = 0;
+      } else if (e.key === 'End') {
+        nextIdx = pills.length - 1;
+      }
+
+      if (nextIdx !== null) {
+        e.preventDefault();
+        const nextBtn = pills[nextIdx];
+        nextBtn.focus();
+        selectArchPill(nextBtn.getAttribute('data-pill-key'));
+      }
+    });
+
+    archSubPills.addEventListener('scroll', syncPillRailOverflow, { passive: true });
+    if ('ResizeObserver' in window) {
+      const pillRailRo = new ResizeObserver(syncPillRailOverflow);
+      pillRailRo.observe(archSubPills);
+    }
+  }
+
+  function stepArchPill(direction) {
+    if (!archSubPills) return;
+    const pills = Array.from(archSubPills.querySelectorAll('.arch-pill-btn[data-pill-key]'));
+    if (pills.length === 0) return;
+    const activeIdx = pills.findIndex((b) => b.classList.contains('is-selected'));
+    const currentIdx = activeIdx >= 0 ? activeIdx : 0;
+    const nextIdx = Math.max(0, Math.min(pills.length - 1, currentIdx + direction));
+    if (nextIdx === currentIdx) return;
+    selectArchPill(pills[nextIdx].getAttribute('data-pill-key'));
+  }
+
+  if (archRailPrev) {
+    archRailPrev.addEventListener('click', () => stepArchPill(-1));
+  }
+
+  if (archRailNext) {
+    archRailNext.addEventListener('click', () => stepArchPill(1));
   }
 
   const handleArchViewportChange = () => {
     mountArchInspectorForViewport(false);
     syncTierShellState(activeArchTier, isMobileArchOpen);
+    window.requestAnimationFrame(syncPillRailOverflow);
   };
 
   if (typeof archMobileMql.addEventListener === 'function') {
