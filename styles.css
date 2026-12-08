@@ -2725,6 +2725,734 @@ body.nav-drawer-open {
 }
 
 /* ==========================================================================
+   POST-HERO EDITORIAL THESIS BRIDGE & LIVE 5-STEP CALIBRATION LOOP CARD
+   ========================================================================== */
+.sh-thesis-bridge {
+  background-color: var(--color-warm-parchment-light);
+  border-top: 1px solid var(--color-soft-mist);
+  border-bottom: 1px solid var(--color-soft-mist);
+  padding-block: clamp(48px, 6.2vw, 88px);
+}
+
+.thesis-split-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(28px, 4.2vw, 56px);
+  align-items: center;
+}
+
+.thesis-copy-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.thesis-suite-badge {
+  justify-content: flex-start;
+  text-align: left;
+  margin-bottom: var(--spacing-16);
+}
+
+.thesis-heading {
+  font-size: clamp(1.85rem, 1.42rem + 1.65vw, 2.85rem);
+  font-weight: var(--font-weight-w460);
+  font-variation-settings: "wght" 460;
+  line-height: 1.09;
+  letter-spacing: -0.027em;
+  color: var(--color-ink-charcoal);
+  text-wrap: balance;
+  max-width: 21ch;
+}
+
+.thesis-heading-muted {
+  color: var(--color-stone-gray);
+}
+
+.thesis-story-prose {
+  margin-top: clamp(18px, 2.2vw, 24px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 58ch;
+}
+
+.thesis-story-prose p {
+  font-size: clamp(1rem, 0.95rem + 0.22vw, 1.09375rem);
+  line-height: 1.62;
+  color: var(--color-ink-charcoal);
+  max-width: 58ch;
+}
+
+/* Right Column: Deep Royal Indigo 5-Step Calibration Loop Card (Zero White Bleed) */
+.thesis-loop-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  contain: paint;
+  container-type: inline-size;
+  container-name: thesis-card;
+  border-radius: var(--radius-bento);
+  background-color: var(--color-royal-indigo);
+  background-image:
+    radial-gradient(92% 72% at 88% 8%, rgba(113, 76, 182, 0.42), rgba(39, 17, 71, 0) 60%),
+    radial-gradient(80% 68% at 10% 94%, rgba(18, 88, 90, 0.34), rgba(39, 17, 71, 0) 58%),
+    linear-gradient(155deg, #2d1452 0%, #271147 54%, #1d0c36 100%);
+  border: 1px solid #3c2661;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  padding: clamp(18px, 2.2vw, 24px);
+  color: var(--color-paper-white);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.thesis-card-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(212, 199, 255, 0.14);
+}
+
+.thesis-card-bar-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(241, 236, 255, 0.88);
+}
+
+.thesis-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--color-lilac-mist);
+  box-shadow: 0 0 0 3px rgba(212, 199, 255, 0.22);
+  flex-shrink: 0;
+  animation: studioPulse 2.4s ease-in-out infinite;
+}
+
+.thesis-card-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--radius-pills);
+  background-color: #361d5e;
+  border: 1px solid #523485;
+  font-family: var(--font-mono);
+  font-size: 0.65625rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.05em;
+  color: var(--color-lilac-mist);
+  white-space: nowrap;
+}
+
+/* Unified 420x292 Aspect-Locked Stage (0.0px SVG Letterboxing Across Desktop, Tablet & Standard Mobile) */
+.thesis-orbit-stage {
+  position: relative;
+  width: 100%;
+  max-width: 26.25rem;
+  aspect-ratio: 420 / 292;
+  margin-inline: auto;
+}
+
+.thesis-orbit-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Token-Bound State-Coupled SVG Circuit Elements */
+.orbit-guide-halo {
+  stroke: rgba(212, 199, 255, 0.11);
+}
+
+.orbit-spoke {
+  stroke: rgba(212, 199, 255, 0.14);
+  transition: stroke 0.28s var(--ease-editorial), opacity 0.28s ease;
+}
+
+.orbit-arc {
+  stroke: rgba(212, 199, 255, 0.24);
+  stroke-dasharray: 3 6;
+  transition: stroke 0.28s var(--ease-editorial), opacity 0.28s ease;
+}
+
+.orbit-arc-flow {
+  stroke: var(--color-paper-white);
+  stroke-dasharray: 12 28;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+
+.orbit-chev {
+  stroke: var(--color-lilac-mist);
+  opacity: 0.44;
+  transition: stroke 0.28s var(--ease-editorial), opacity 0.28s ease;
+}
+
+.orbit-beacon-halo {
+  fill: rgba(212, 199, 255, 0.32);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: orbitBeaconPulse 2s ease-in-out infinite;
+}
+
+.orbit-beacon-core {
+  fill: var(--color-paper-white);
+}
+
+@keyframes orbitBeaconPulse {
+  0%, 100% {
+    transform: scale(0.84);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.22);
+    opacity: 1;
+  }
+}
+
+@keyframes orbitArcFlow {
+  from {
+    stroke-dashoffset: 40;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes orbitSpokeFlow {
+  from {
+    stroke-dashoffset: 18;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Active Step SVG Illumination (Flowing Radial Spoke + Solid & Streaming Feedback Arc + Tangent Chevron) */
+#thesisLoopWidget[data-active-loop="0"] [data-orbit-spoke="0"],
+#thesisLoopWidget[data-active-loop="1"] [data-orbit-spoke="1"],
+#thesisLoopWidget[data-active-loop="2"] [data-orbit-spoke="2"],
+#thesisLoopWidget[data-active-loop="3"] [data-orbit-spoke="3"],
+#thesisLoopWidget[data-active-loop="4"] [data-orbit-spoke="4"] {
+  stroke: var(--color-lilac-mist);
+  stroke-dasharray: 6 12;
+  opacity: 0.9;
+  animation: orbitSpokeFlow 1.5s linear infinite;
+}
+
+#thesisLoopWidget[data-active-loop="0"] [data-orbit-arc="0"],
+#thesisLoopWidget[data-active-loop="1"] [data-orbit-arc="1"],
+#thesisLoopWidget[data-active-loop="2"] [data-orbit-arc="2"],
+#thesisLoopWidget[data-active-loop="3"] [data-orbit-arc="3"],
+#thesisLoopWidget[data-active-loop="4"] [data-orbit-arc="4"] {
+  stroke: var(--color-lilac-mist);
+  stroke-dasharray: none;
+  opacity: 0.56;
+}
+
+#thesisLoopWidget[data-active-loop="0"] [data-orbit-flow="0"],
+#thesisLoopWidget[data-active-loop="1"] [data-orbit-flow="1"],
+#thesisLoopWidget[data-active-loop="2"] [data-orbit-flow="2"],
+#thesisLoopWidget[data-active-loop="3"] [data-orbit-flow="3"],
+#thesisLoopWidget[data-active-loop="4"] [data-orbit-flow="4"] {
+  opacity: 0.92;
+  animation: orbitArcFlow 1.35s linear infinite;
+}
+
+#thesisLoopWidget[data-active-loop="0"] [data-orbit-chev="0"],
+#thesisLoopWidget[data-active-loop="1"] [data-orbit-chev="1"],
+#thesisLoopWidget[data-active-loop="2"] [data-orbit-chev="2"],
+#thesisLoopWidget[data-active-loop="3"] [data-orbit-chev="3"],
+#thesisLoopWidget[data-active-loop="4"] [data-orbit-chev="4"] {
+  stroke: var(--color-paper-white);
+  opacity: 1;
+}
+
+.thesis-orbit-grid {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: 1fr 1fr 1.18fr 1fr;
+  row-gap: 0;
+  column-gap: 12px;
+  align-items: center;
+}
+
+.thesis-node.node-1 {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  justify-self: center;
+}
+
+.thesis-node.node-5 {
+  grid-column: 1;
+  grid-row: 2;
+  justify-self: start;
+  margin-left: 7%;
+}
+
+.thesis-node.node-2 {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: end;
+  margin-right: 7%;
+}
+
+/* Concentric Radius Step: Outer Card 20px > Readout 12px > Core Hub 10px > Transfer Chip 8px */
+.thesis-core-hub {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  justify-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 15px;
+  border-radius: 10px;
+  background-color: #1b0b33;
+  border: 1px solid #483073;
+  box-shadow: 0 0 0 3px rgba(212, 199, 255, 0.06);
+  text-align: center;
+}
+
+.thesis-core-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.1em;
+  color: var(--color-lilac-mist);
+}
+
+.thesis-core-title {
+  font-size: 0.84375rem;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-paper-white);
+  line-height: 1.2;
+  margin-top: 2px;
+}
+
+.thesis-core-sub {
+  font-size: 0.71875rem;
+  color: rgba(230, 222, 255, 0.78);
+  line-height: 1.2;
+}
+
+.thesis-node.node-4 {
+  grid-column: 1;
+  grid-row: 4;
+  justify-self: end;
+  align-self: start;
+  margin-right: 12%;
+  margin-top: 4px;
+}
+
+.thesis-node.node-3 {
+  grid-column: 2;
+  grid-row: 4;
+  justify-self: start;
+  align-self: start;
+  margin-left: 12%;
+  margin-top: 4px;
+}
+
+.thesis-node {
+  appearance: none;
+  -webkit-appearance: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 7px 13px;
+  border-radius: var(--radius-pills);
+  background-color: #21103d;
+  border: 1px solid #483073;
+  color: rgba(255, 255, 255, 0.92);
+  font-family: var(--font-super-sans-vf);
+  font-size: 0.8125rem;
+  font-weight: var(--font-weight-w540);
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 0.22s var(--ease-editorial),
+    border-color 0.22s var(--ease-editorial),
+    color 0.22s var(--ease-editorial),
+    transform 0.22s var(--ease-editorial),
+    box-shadow 0.22s var(--ease-editorial);
+}
+
+.thesis-node:active {
+  transform: scale(0.98);
+}
+
+.thesis-node:focus-visible {
+  outline: 2px solid var(--color-lilac-mist);
+  outline-offset: 2px;
+}
+
+.thesis-node:disabled,
+.thesis-node[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.thesis-node-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: var(--radius-pills);
+  background-color: rgba(212, 199, 255, 0.14);
+  font-family: var(--font-mono);
+  font-size: 0.65625rem;
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-lilac-mist);
+}
+
+.thesis-node.is-active {
+  background-color: var(--color-lilac-mist);
+  border-color: var(--color-paper-white);
+  color: var(--color-ink-charcoal);
+  box-shadow: 0 0 0 4px rgba(212, 199, 255, 0.22);
+}
+
+.thesis-node.is-active .thesis-node-num {
+  background-color: var(--color-royal-indigo);
+  color: var(--color-paper-white);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .thesis-node:not(.is-active):hover {
+    background-color: #2e1854;
+    border-color: var(--color-lilac-mist);
+    color: var(--color-paper-white);
+  }
+}
+
+/* Live Step Readout Dossier with Left Lilac Accent, 5-Segment Progress Track & 180ms GPU Reveal */
+.thesis-active-readout {
+  position: relative;
+  overflow: hidden;
+  background-color: #1b0b33;
+  border: 1px solid #3d2763;
+  border-radius: var(--radius-xl);
+  padding: 11px 14px 12px 16px;
+}
+
+.thesis-active-readout::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background-color: var(--color-lilac-mist);
+}
+
+.thesis-progress-rail {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+  margin-bottom: 9px;
+}
+
+.thesis-progress-seg {
+  display: block;
+  height: 3px;
+  border-radius: var(--radius-pills);
+  background-color: rgba(212, 199, 255, 0.18);
+  transition: background-color 0.24s var(--ease-editorial), transform 0.24s var(--ease-editorial);
+}
+
+.thesis-progress-seg.is-filled {
+  background-color: var(--color-lilac-mist);
+}
+
+.thesis-readout-body {
+  transition: opacity 0.18s var(--ease-editorial), transform 0.18s var(--ease-editorial);
+}
+
+.thesis-readout-body.is-swapping {
+  opacity: 0;
+  transform: translateY(3px);
+}
+
+.thesis-readout-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 5px;
+}
+
+.thesis-readout-tag {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.06em;
+  color: var(--color-lilac-mist);
+}
+
+.thesis-readout-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.thesis-readout-count {
+  font-family: var(--font-mono);
+  font-size: 0.65625rem;
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  color: rgba(230, 222, 255, 0.72);
+}
+
+.thesis-loop-toggle {
+  position: relative;
+  appearance: none;
+  -webkit-appearance: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--radius-pills);
+  background-color: #29144a;
+  border: 1px solid #4d337a;
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.04em;
+  color: var(--color-lilac-mist);
+  cursor: pointer;
+  transition: background-color 0.2s var(--ease-editorial), border-color 0.2s var(--ease-editorial), color 0.2s var(--ease-editorial), transform 0.2s var(--ease-editorial);
+}
+
+/* Invisible 44px Touch Target Expander for Compact Telemetry Toggle */
+.thesis-loop-toggle::before {
+  content: '';
+  position: absolute;
+  inset: -10px -6px;
+}
+
+.thesis-loop-toggle:active {
+  transform: scale(0.96);
+}
+
+.thesis-loop-toggle:focus-visible {
+  outline: 2px solid var(--color-lilac-mist);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .thesis-loop-toggle:hover {
+    background-color: #381d63;
+    border-color: var(--color-lilac-mist);
+    color: var(--color-paper-white);
+  }
+}
+
+.thesis-readout-desc {
+  font-size: 0.84375rem;
+  line-height: 1.46;
+  color: rgba(255, 255, 255, 0.92);
+  max-width: none;
+  min-height: 2.92em;
+  text-wrap: pretty;
+}
+
+.thesis-transfer-footer {
+  padding-top: 12px;
+  border-top: 1px solid rgba(212, 199, 255, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.thesis-transfer-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.65625rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: rgba(230, 222, 255, 0.74);
+}
+
+/* Symmetrical Zero-Orphan Transfer Chips Grid (2+1 Centered Capstone Default; 3-Across >= 27.5rem; 1-Col <= 19.5rem) */
+.thesis-transfer-chips {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.thesis-transfer-chip {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: var(--radius-tabs);
+  background-color: #231140;
+  border: 1px solid #3e2863;
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-lilac-soft);
+  line-height: 1.25;
+  text-align: center;
+}
+
+.thesis-transfer-chip:last-child {
+  grid-column: 1 / -1;
+}
+
+.thesis-transfer-chip svg {
+  color: var(--color-lilac-mist);
+  flex-shrink: 0;
+}
+
+@container thesis-card (min-width: 27.5rem) {
+  .thesis-transfer-chips {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .thesis-transfer-chip:last-child {
+    grid-column: auto;
+  }
+}
+
+/* Compact Mobile (320px) & 200% Browser Zoom Container Fallback — Zero Collision Guaranteed */
+@container thesis-card (max-width: 19.5rem) {
+  .thesis-orbit-stage {
+    aspect-ratio: auto;
+    max-width: 100%;
+  }
+
+  .thesis-orbit-svg {
+    display: none;
+  }
+
+  .thesis-orbit-grid {
+    height: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto;
+    gap: 8px;
+  }
+
+  .thesis-node.node-1 {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .thesis-node.node-5,
+  .thesis-node.node-2,
+  .thesis-node.node-4,
+  .thesis-node.node-3 {
+    width: 100%;
+    justify-self: stretch;
+    justify-content: center;
+    align-self: stretch;
+    margin: 0;
+  }
+
+  .thesis-core-hub {
+    width: 100%;
+  }
+
+  .thesis-node {
+    white-space: normal;
+    text-align: left;
+    padding: 7px 10px;
+    font-size: 0.75rem;
+  }
+
+  .thesis-transfer-chips {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .thesis-transfer-chip:last-child {
+    grid-column: auto;
+  }
+}
+
+@container thesis-card (max-width: 15.5rem) {
+  .thesis-orbit-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .thesis-node.node-1,
+  .thesis-node.node-2,
+  .thesis-node.node-3,
+  .thesis-node.node-4,
+  .thesis-node.node-5,
+  .thesis-core-hub {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+}
+
+@media (max-width: 1024px) {
+  .thesis-split-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(24px, 3.8vw, 36px);
+  }
+
+  .thesis-heading {
+    max-width: 24ch;
+  }
+
+  .thesis-story-prose,
+  .thesis-story-prose p {
+    max-width: 64ch;
+  }
+}
+
+/* Windows High Contrast (forced-colors: active) Parity Exclusively for #thesisLoopWidget */
+@media (forced-colors: active) {
+  .thesis-loop-card,
+  .thesis-core-hub,
+  .thesis-active-readout,
+  .thesis-transfer-chip,
+  .thesis-node,
+  .thesis-loop-toggle {
+    border: 1px solid CanvasText;
+  }
+
+  .thesis-node.is-active {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+
+/* ==========================================================================
    6-CELL MONOCHROME TRUST / INSTITUTIONAL HIGHLIGHTS STRIP (ROTATING FADE)
    ========================================================================== */
 .sh-trust-strip {
@@ -9109,6 +9837,13 @@ body.nav-drawer-open {
       radial-gradient(120% 100% at 96% 0%, rgba(45, 212, 191, 0.18), rgba(10, 48, 50, 0) 56%),
       linear-gradient(155deg in oklab, #0f4a4c 0%, #0a3032 100%);
   }
+  .thesis-loop-card {
+    background-color: var(--color-royal-indigo);
+    background-image:
+      radial-gradient(92% 72% at 88% 8%, rgba(113, 76, 182, 0.42), rgba(39, 17, 71, 0) 60%),
+      radial-gradient(80% 68% at 10% 94%, rgba(18, 88, 90, 0.34), rgba(39, 17, 71, 0) 58%),
+      linear-gradient(155deg in oklab, #2d1452 0%, #271147 54%, #1d0c36 100%);
+  }
 }
 
 /* Progressive Enhancement Fallback When backdrop-filter Is Unsupported or Disabled */
@@ -9146,5 +9881,10 @@ body.nav-drawer-open {
   .reveal-on-scroll {
     opacity: 1 !important;
     transform: none !important;
+  }
+  .orbit-beacon-halo,
+  .orbit-arc-flow,
+  .orbit-spoke {
+    animation: none !important;
   }
 }

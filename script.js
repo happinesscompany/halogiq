@@ -2263,6 +2263,289 @@ document.addEventListener('DOMContentLoaded', () => {
   // Mount inspector into the appropriate desktop column or mobile accordion slot on load
   handleArchViewportChange();
 
+  // =========================================================================
+  // POST-HERO 5-STEP CALIBRATION LOOP CONTROLLER (#thesisLoopWidget)
+  // =========================================================================
+  const thesisLoopWidget = document.getElementById('thesisLoopWidget');
+  if (thesisLoopWidget) {
+    const THESIS_STEPS = [
+      {
+        tag: 'STEP 01 \u00B7 OBSERVE',
+        desc: 'Notices how an unfamiliar idea works\u2014and spots the exact moment confusion begins.'
+      },
+      {
+        tag: 'STEP 02 \u00B7 ENGINEER',
+        desc: 'Breaks any subject into clear mechanics and builds a personal mental model from scratch.'
+      },
+      {
+        tag: 'STEP 03 \u00B7 TEST',
+        desc: 'Puts understanding under real pressure\u2014unfamiliar questions, tough emotions, live speech.'
+      },
+      {
+        tag: 'STEP 04 \u00B7 SELF-FIX',
+        desc: 'Catches weak links immediately and repairs them without waiting to be spoon-fed.'
+      },
+      {
+        tag: 'STEP 05 \u00B7 FEED BACK \u21BB',
+        desc: 'Feeds every result straight back into how they think\u2014calibrating the brain in real time.'
+      }
+    ];
+
+    const thesisNodes = Array.from(thesisLoopWidget.querySelectorAll('.thesis-node[data-loop-step]'));
+    const thesisProgressSegs = Array.from(thesisLoopWidget.querySelectorAll('.thesis-progress-seg[data-loop-seg]'));
+    const thesisArcPaths = Array.from(thesisLoopWidget.querySelectorAll('.orbit-arc[data-orbit-arc]'));
+    const thesisOrbitBeacon = document.getElementById('thesisOrbitBeacon');
+    const thesisReadout = document.getElementById('thesisLoopReadout');
+    const thesisReadoutBody = document.getElementById('thesisReadoutBody');
+    const thesisReadoutTag = document.getElementById('thesisReadoutTag');
+    const thesisReadoutCount = document.getElementById('thesisReadoutCount');
+    const thesisReadoutDesc = document.getElementById('thesisReadoutDesc');
+    const thesisLoopToggle = document.getElementById('thesisLoopToggle');
+    const thesisLoopToggleText = document.getElementById('thesisLoopToggleText');
+    const reducedMotionMql = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    const STEP_DURATION_MS = 3200;
+    const PAUSED_CRUISE_MS = 2400;
+    const thesisArcLengths = thesisArcPaths.map((p) => (typeof p.getTotalLength === 'function' ? p.getTotalLength() : 0));
+
+    let activeLoopIdx = 0;
+    let rafId = null;
+    let stepStartTime = performance.now();
+    let swapTimerId = null;
+    let isLoopInView = true;
+    let isNodeHovered = false;
+    let isNodeKeyboardFocused = false;
+    let isLockedByUser = false;
+
+    const placeBeaconAtFraction = (arcIdx, fraction) => {
+      if (!thesisOrbitBeacon) return;
+      const path = thesisArcPaths[arcIdx];
+      if (!path || typeof path.getPointAtLength !== 'function') return;
+      let len = thesisArcLengths[arcIdx];
+      if (!len && typeof path.getTotalLength === 'function') {
+        len = path.getTotalLength();
+        if (len > 0) thesisArcLengths[arcIdx] = len;
+      }
+      if (!len) return;
+      const clamped = Math.max(0.05, Math.min(0.95, fraction));
+      const pt = path.getPointAtLength(len * clamped);
+      thesisOrbitBeacon.setAttribute('transform', `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})`);
+    };
+
+    const syncToggleUi = () => {
+      if (!thesisLoopToggle || !thesisLoopToggleText) return;
+      const isAutoActive = !isLockedByUser && !reducedMotionMql.matches;
+      thesisLoopToggle.setAttribute('aria-pressed', String(isAutoActive));
+      if (isAutoActive) {
+        thesisLoopToggleText.textContent = 'Auto \u21BB';
+        thesisLoopToggle.setAttribute('aria-label', 'Pause automatic loop cycling');
+      } else {
+        thesisLoopToggleText.textContent = reducedMotionMql.matches ? 'Next \u21BB' : 'Resume \u21BB';
+        thesisLoopToggle.setAttribute(
+          'aria-label',
+          reducedMotionMql.matches ? 'Advance to next calibration step' : 'Resume automatic loop cycling'
+        );
+      }
+    };
+
+    const applyReadoutCopy = (idx) => {
+      if (thesisReadoutTag) {
+        thesisReadoutTag.textContent = THESIS_STEPS[idx].tag;
+      }
+      if (thesisReadoutCount) {
+        thesisReadoutCount.textContent = `0${idx + 1} / 0${THESIS_STEPS.length}`;
+      }
+      if (thesisReadoutDesc) {
+        thesisReadoutDesc.textContent = THESIS_STEPS[idx].desc;
+      }
+    };
+
+    const setThesisStep = (nextIdx, { userInitiated = false, moveFocus = false, animateReadout = true } = {}) => {
+      const idx = ((nextIdx % THESIS_STEPS.length) + THESIS_STEPS.length) % THESIS_STEPS.length;
+      const changed = idx !== activeLoopIdx;
+      activeLoopIdx = idx;
+      stepStartTime = performance.now();
+      thesisLoopWidget.setAttribute('data-active-loop', String(idx));
+
+      thesisNodes.forEach((btn, i) => {
+        const selected = i === idx;
+        btn.classList.toggle('is-active', selected);
+        btn.setAttribute('aria-selected', String(selected));
+        btn.setAttribute('tabindex', selected ? '0' : '-1');
+        if (selected && moveFocus) {
+          btn.focus({ preventScroll: true });
+        }
+      });
+
+      thesisProgressSegs.forEach((seg, i) => {
+        seg.classList.toggle('is-filled', i <= idx);
+      });
+
+      if (thesisReadout) {
+        thesisReadout.setAttribute('aria-live', userInitiated ? 'polite' : 'off');
+        thesisReadout.setAttribute('aria-labelledby', `thesis-tab-${idx}`);
+      }
+
+      if (reducedMotionMql.matches) {
+        placeBeaconAtFraction(idx, 0.5);
+      } else {
+        placeBeaconAtFraction(idx, 0.06);
+      }
+
+      if (swapTimerId !== null) {
+        window.clearTimeout(swapTimerId);
+        swapTimerId = null;
+      }
+
+      if (changed && animateReadout && thesisReadoutBody && !reducedMotionMql.matches) {
+        thesisReadoutBody.classList.add('is-swapping');
+        swapTimerId = window.setTimeout(() => {
+          applyReadoutCopy(idx);
+          thesisReadoutBody.classList.remove('is-swapping');
+          swapTimerId = null;
+        }, 105);
+      } else {
+        if (thesisReadoutBody) {
+          thesisReadoutBody.classList.remove('is-swapping');
+        }
+        applyReadoutCopy(idx);
+      }
+    };
+
+    const stopThesisLoopFrame = () => {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    };
+
+    const tickThesisLoop = (now) => {
+      rafId = null;
+      if (reducedMotionMql.matches || !isLoopInView || document.hidden) {
+        return;
+      }
+
+      const elapsed = now - stepStartTime;
+      const shouldAutoAdvance = !isLockedByUser && !isNodeHovered && !isNodeKeyboardFocused;
+
+      if (shouldAutoAdvance) {
+        if (elapsed >= STEP_DURATION_MS) {
+          setThesisStep(activeLoopIdx + 1, { userInitiated: false, animateReadout: true });
+        } else {
+          const t = elapsed / STEP_DURATION_MS;
+          placeBeaconAtFraction(activeLoopIdx, 0.06 + t * 0.88);
+        }
+      } else {
+        // Keep the selected step's outgoing arc visibly alive while paused for inspection
+        const t = (elapsed % PAUSED_CRUISE_MS) / PAUSED_CRUISE_MS;
+        placeBeaconAtFraction(activeLoopIdx, 0.08 + t * 0.84);
+      }
+
+      rafId = window.requestAnimationFrame(tickThesisLoop);
+    };
+
+    const syncThesisAutoCycle = () => {
+      syncToggleUi();
+      if (reducedMotionMql.matches || !isLoopInView || document.hidden) {
+        stopThesisLoopFrame();
+        if (reducedMotionMql.matches) {
+          placeBeaconAtFraction(activeLoopIdx, 0.5);
+        }
+        return;
+      }
+      if (rafId === null) {
+        stepStartTime = performance.now();
+        rafId = window.requestAnimationFrame(tickThesisLoop);
+      }
+    };
+
+    thesisNodes.forEach((btn, idx) => {
+      btn.addEventListener('click', () => {
+        isLockedByUser = true;
+        setThesisStep(idx, { userInitiated: true, animateReadout: true });
+        syncThesisAutoCycle();
+      });
+
+      btn.addEventListener('mouseenter', () => {
+        isNodeHovered = true;
+      });
+      btn.addEventListener('mouseleave', () => {
+        isNodeHovered = false;
+        stepStartTime = performance.now();
+      });
+      btn.addEventListener('focus', () => {
+        if (typeof btn.matches === 'function' && btn.matches(':focus-visible')) {
+          isNodeKeyboardFocused = true;
+        }
+      });
+      btn.addEventListener('blur', () => {
+        isNodeKeyboardFocused = false;
+      });
+
+      btn.addEventListener('keydown', (e) => {
+        let targetIdx = null;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+          targetIdx = idx + 1;
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+          targetIdx = idx - 1;
+        } else if (e.key === 'Home') {
+          targetIdx = 0;
+        } else if (e.key === 'End') {
+          targetIdx = THESIS_STEPS.length - 1;
+        }
+        if (targetIdx !== null) {
+          e.preventDefault();
+          isLockedByUser = true;
+          setThesisStep(targetIdx, { userInitiated: true, moveFocus: true, animateReadout: true });
+          syncThesisAutoCycle();
+        }
+      });
+    });
+
+    if (thesisLoopToggle) {
+      thesisLoopToggle.addEventListener('click', () => {
+        if (reducedMotionMql.matches) {
+          setThesisStep(activeLoopIdx + 1, { userInitiated: true, animateReadout: false });
+          syncToggleUi();
+          return;
+        }
+        if (isLockedByUser) {
+          isLockedByUser = false;
+          isNodeHovered = false;
+          isNodeKeyboardFocused = false;
+          setThesisStep(activeLoopIdx + 1, { userInitiated: true, animateReadout: true });
+        } else {
+          isLockedByUser = true;
+        }
+        syncThesisAutoCycle();
+      });
+    }
+
+    document.addEventListener('visibilitychange', syncThesisAutoCycle);
+
+    if ('IntersectionObserver' in window) {
+      const thesisObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            isLoopInView = entry.isIntersecting;
+            syncThesisAutoCycle();
+          });
+        },
+        { threshold: 0.05 }
+      );
+      thesisObserver.observe(thesisLoopWidget);
+    } else {
+      isLoopInView = true;
+      syncThesisAutoCycle();
+    }
+
+    if (typeof reducedMotionMql.addEventListener === 'function') {
+      reducedMotionMql.addEventListener('change', syncThesisAutoCycle);
+    }
+
+    syncThesisAutoCycle();
+  }
+
   // Initialize initial view from URL hash (scroll only if deep-linked via hash)
   const rawInitialHash = window.location.hash.replace(/^#/, '').trim();
   const initialParsed = parseHash(window.location.hash);
